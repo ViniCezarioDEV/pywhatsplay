@@ -1,4 +1,4 @@
-# pywhats-web
+# pywhatsplay
 
 A lightweight, fast Python library for automating **WhatsApp Web** using **Playwright** (Firefox persistent context).
 
@@ -12,7 +12,7 @@ A lightweight, fast Python library for automating **WhatsApp Web** using **Playw
 ## Installation
 
 ```bash
-pip install pywhats-web
+pip install pywhatsplay
 playwright install firefox
 ```
 
@@ -34,7 +34,7 @@ playwright install firefox
 Run `login_by_QR_code()` once to open a visible browser window, scan the QR code with your phone, and save your session to `whatsapp_profile/`:
 
 ```python
-from pywhats import login_by_QR_code
+from pywhatsplay import login_by_QR_code
 
 login_by_QR_code()
 ```
@@ -42,7 +42,7 @@ login_by_QR_code()
 ### 2. Connect Using the Saved Session
 
 ```python
-from pywhats import WhatsAppClient
+from pywhatsplay import WhatsAppClient
 
 with WhatsAppClient.connect(headless=True) as wa:
     contacts = wa.list_contacts()
@@ -96,7 +96,7 @@ Use this when you are monitoring a **specific** contact or group and want to mar
 
 ```python
 import time
-from pywhats import WhatsAppClient
+from pywhatsplay import WhatsAppClient
 
 with WhatsAppClient.connect(headless=True) as wa:
     while True:
@@ -112,7 +112,7 @@ Use `msg["chat_id"]` when listening to **all** contacts and groups with `get_rec
 
 ```python
 import time
-from pywhats import WhatsAppClient
+from pywhatsplay import WhatsAppClient
 
 with WhatsAppClient.connect(headless=True) as wa:
     while True:
@@ -143,7 +143,7 @@ A simple auto-reply bot that listens for unread private messages, replies to `!p
 
 ```python
 import time
-from pywhats import WhatsAppClient
+from pywhatsplay import WhatsAppClient
 
 with WhatsAppClient.connect(headless=True) as wa:
     print("Bot is running...")

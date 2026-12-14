@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pywhats-web"
+name = "pywhatsplay"
 version = "0.1.0"
 description = "Lightweight Python library for automating WhatsApp Web with Playwright"
 readme = "README.md"
@@ -33,4 +33,4 @@ Homepage = "https://github.com/YOUR_USERNAME/YOUR_REPO"
 Repository = "https://github.com/YOUR_USERNAME/YOUR_REPO"
 
 [tool.setuptools]
-py-modules = ["pywhats"]
+py-modules = ["pywhatsplay"]

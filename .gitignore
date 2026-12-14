@@ -1,0 +1,26 @@
+# WhatsApp session & local profiles (NEVER commit!)
+whatsapp_profile/
+whatsapp_session.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Packaging / PyPI build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment & IDE
+.env
+.vscode/
+.idea/

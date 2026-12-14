@@ -19,10 +19,11 @@ playwright install firefox
 Or from source:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
-cd YOUR_REPO
+git clone https://github.com/oVinasDev/pywhatsplay
+cd pywhatsplay
 pip install -r requirements.txt
-playwright install firefox
+python3 -m playwright install firefox
+python3 -m playwright install-deps
 ```
 
 ---
@@ -49,6 +50,7 @@ with WhatsAppClient.connect(headless=True) as wa:
     groups = wa.list_groups()
     print(f"Loaded {len(contacts)} contacts and {len(groups)} groups")
 ```
+> headless = True | Firefox window appers in code running
 
 ---
 
@@ -58,31 +60,32 @@ with WhatsAppClient.connect(headless=True) as wa:
 
 ```python
 with WhatsAppClient.connect(headless=True) as wa:
-    # List all contacts from your conversations (saved + unsaved, deduplicated)
+    # List all contacts from your conversations (in your phonebook + not in your phonebook)
     contacts = wa.list_contacts()
 
     # List only contacts saved in your phonebook
     saved_contacts = wa.list_contacts(only_my_contacts=True)
 
-    # List all groups (with participant count)
+    # List all groups
     groups = wa.list_groups()
 
-    # Get details for a specific contact (accepts phone number or JID)
-    contact = wa.get_contact("5511978220021")
+    # Get details for a specific contact (accepts only phone number)
+    contact = wa.get_contact("5511911111111")
 
-    # Get details for a specific group (includes participant list)
-    group = wa.get_group("120363236315936742@g.us")
+    # Get details for a specific group (accepts ID/JID and group number)
+    group = wa.get_group("123456789000000000@g.us")
 ```
+> headless = True | Firefox window appers in code running
 
 ### Sending Messages
 
 ```python
 with WhatsAppClient.connect(headless=True) as wa:
-    # To a contact: pass the phone number (without '@')
-    wa.send_message_to_contact("5511978220021", "Hello from Python!")
+    # To a contact: pass the phone number (only numbers)
+    wa.send_message_to_contact("5511911111111", "Hello from Python!")
 
-    # To a group: pass the group JID (@g.us) or group number
-    wa.send_message_to_group("120363236315936742@g.us", "Hello group!")
+    # To a group: pass the group ID/JID (@g.us) or group number
+    wa.send_message_to_group("123456789000000000@g.us", "Hello group!")
 ```
 
 ### Reading & Monitoring Messages
@@ -101,9 +104,9 @@ from pywhatsplay import WhatsAppClient
 with WhatsAppClient.connect(headless=True) as wa:
     while True:
         time.sleep(1)
-        for msg in wa.get_messages_from_contact("5511978220021", only_new=False):
+        for msg in wa.get_messages_from_contact("5511911111111", only_new=False):
             print(msg)
-            wa.mark_as_read("5511978220021")
+            wa.mark_as_read("5511911111111")
 ```
 
 #### Option 2: `mark_as_read(msg["chat_id"])` for multiple chats
@@ -131,7 +134,7 @@ with WhatsAppClient.connect(headless=True) as wa:
 with WhatsAppClient.connect(headless=True) as wa:
     while True:
         time.sleep(1)
-        for msg in wa.get_messages_from_contact("5511978220021", only_new=True):
+        for msg in wa.get_messages_from_contact("5511911111111", only_new=True):
             print("New message:", msg["content"])
 ```
 
@@ -170,14 +173,6 @@ with WhatsAppClient.connect(headless=True) as wa:
 ```
 
 ---
-
-## Publishing to PyPI
-
-```bash
-pip install build twine
-python -m build
-twine upload dist/*
-```
 
 ## License
 

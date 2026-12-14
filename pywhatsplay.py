@@ -10,14 +10,28 @@ from __future__ import annotations
 from contextlib import contextmanager
 from datetime import datetime
 import json
+from pathlib import Path
 import re
+import shutil
+import sys
 import time
 from typing import Any, Iterator
 from urllib.parse import quote
+import os
 
 from playwright.sync_api import BrowserContext, Page, Playwright, sync_playwright
 
 USER_DATA_DIR = "whatsapp_profile"
+
+
+def get_default_user_data_dir() -> str:
+    """Return '<entry_script_dir>/whatsapp_profile', or '<cwd>/whatsapp_profile' in interactive mode."""
+    entry = sys.argv[0] if sys.argv else ""
+    if entry and entry not in ("-c", "-m"):
+        entry_path = Path(entry)
+        if entry_path.exists():
+            return str(entry_path.resolve().parent / USER_DATA_DIR)
+    return str(Path.cwd() / USER_DATA_DIR)
 
 FIREFOX_PREFS = {
     "dom.storageManager.prompt.testing": True,
@@ -217,12 +231,13 @@ def normalize_jid(identifier: str, *, is_group: bool = False) -> str:
 
 def launch_firefox_context(
     playwright: Playwright,
-    user_data_dir: str = USER_DATA_DIR,
+    user_data_dir: str | None = None,
     headless: bool = False, # False = Firefox window not apper
 ) -> BrowserContext:
     """Launch a persistent Firefox context with persistent storage auto-approved."""
+    resolved_dir = user_data_dir or get_default_user_data_dir()
     return playwright.firefox.launch_persistent_context(
-        user_data_dir=user_data_dir,
+        user_data_dir=resolved_dir,
         headless=headless,
         slow_mo=500,
         firefox_user_prefs=FIREFOX_PREFS,
@@ -242,33 +257,56 @@ def _wait_for_whatsapp_login(page: Page) -> None:
     while True:
         time.sleep(2)
         try:
-            if page.get_by_test_id("wa-wordmark").is_visible(timeout=3000):
+            if page.get_by_role("button", name="Menu").is_visible(timeout=3000):
                 break
         except Exception:
             pass
 
 
-def login_by_QR_code(user_data_dir: str = USER_DATA_DIR) -> None:
+def login_by_QR_code(user_data_dir: str | None = None) -> None:
     """Open WhatsApp Web in a visible browser so the user can scan the QR code and save the session."""
+    resolved_dir = user_data_dir or get_default_user_data_dir()
     with sync_playwright() as playwright:
-        context = launch_firefox_context(playwright, user_data_dir=user_data_dir, headless=False)
+        context = launch_firefox_context(playwright, user_data_dir=resolved_dir, headless=False)
         page = context.pages[0] if context.pages else context.new_page()
         page.goto("https://web.whatsapp.com/login/")
+
+        count = 0
+        while True:
+            time.sleep(1)
+            try:
+                if page.get_by_role("button", name="Menu").is_visible():
+                    print("You already logged")
+                    context.close()
+                    return
+            except:
+                pass
+            count += 1
+            if count >= 5:
+                print('You are not Logged, please scan QR-Code to login')
+                # Close browser before deleting the profile directory, then reopen clean for QR login
+                context.close()
+                shutil.rmtree(resolved_dir, ignore_errors=True)
+                context = launch_firefox_context(playwright, user_data_dir=resolved_dir, headless=False)
+                page = context.pages[0] if context.pages else context.new_page()
+                page.goto("https://web.whatsapp.com/login/")
+                break
 
         while True:
             time.sleep(2)
             try:
                 if not page.get_by_role("img", name="Scan this QR code to link a").is_visible(timeout=3000):
                     break
-            except Exception:
+            except:
                 pass
 
+        print('Logging...')
         while True:
             time.sleep(2)
             try:
                 if not page.get_by_role("progressbar").is_visible():
                     break
-            except Exception:
+            except:
                 pass
 
         if page.get_by_role("button", name="Close").is_visible(timeout=7000):
@@ -290,7 +328,7 @@ class WhatsAppClient:
     @contextmanager
     def connect(
         cls,
-        user_data_dir: str = USER_DATA_DIR,
+        user_data_dir: str | None = None,
         *,
         headless: bool = True,
     ) -> Iterator[WhatsAppClient]:

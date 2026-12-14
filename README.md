@@ -50,7 +50,23 @@ with WhatsAppClient.connect(headless=True) as wa:
     groups = wa.list_groups()
     print(f"Loaded {len(contacts)} contacts and {len(groups)} groups")
 ```
-> headless = True | Firefox window appers in code running
+> headless = True | Firefox runs in the background (set `headless=False` to show the window)
+
+### 3. Where the Session (`whatsapp_profile/`) is Saved
+
+By default, `pywhatsplay` automatically saves `whatsapp_profile/` in the **same directory as the script you are running** (no extra configuration needed).
+
+If you want to store the session in a custom folder instead, pass `user_data_dir`:
+
+```python
+from pywhatsplay import WhatsAppClient, login_by_QR_code
+
+# First-time login:
+# login_by_QR_code(user_data_dir="/path/to/my_profile")
+
+with WhatsAppClient.connect(user_data_dir="/path/to/my_profile", headless=True) as wa:
+    print(wa.list_contacts())
+```
 
 ---
 
@@ -172,6 +188,13 @@ with WhatsAppClient.connect(headless=True) as wa:
             wa.mark_as_read(msg["chat_id"])
 ```
 
+## Publishing to PyPI
+
+```bash
+pip install build twine
+python -m build
+twine upload dist/*
+```
 ---
 
 ## License
